@@ -1529,6 +1529,46 @@ if (document.readyState === "loading") {
 }
 
 
+// PAUSE BACKGROUND MUSIC WHILE THE INVITATION VIDEO PLAYS
+
+const filmVideo = document.querySelector("#film video");
+let musicWasPlaying = false;
+
+async function resumeMusic() {
+
+    // Only restart the music if it was playing before the video started
+    if (!musicWasPlaying) return;
+
+    musicWasPlaying = false;
+
+    try {
+        await audio.play();
+    } catch (error) {
+        // Browser blocked it; the visitor can use the ♫ button
+    }
+}
+
+if (filmVideo) {
+
+    // Video starts: pause the music and remember it was on
+    filmVideo.addEventListener("play", () => {
+        if (!audio.paused) {
+            musicWasPlaying = true;
+            audio.pause();
+        }
+    });
+
+    // Video paused: bring the music back
+    filmVideo.addEventListener("pause", () => {
+        if (filmVideo.seeking) return; // ignore pauses caused by dragging the seek bar
+        resumeMusic();
+    });
+
+    // Video finished: bring the music back
+    filmVideo.addEventListener("ended", resumeMusic);
+}
+
+
 // TRANSLATOR CLOSE FUNCTION
 
 function closeTranslator(){
